@@ -17,25 +17,25 @@
     @yield('bare')
 @else
     <nav class="site-nav">
-        <div class="container inner">
-            <a href="{{ route('home') }}" class="logo" title="Ke halaman utama">
+        <div class="container inner" style="gap:14px">
+            <a href="{{ route('home') }}" class="logo" title="Ke halaman utama" style="white-space:nowrap;flex-shrink:0">
                 <span class="logo-mark"><span class="material-icons" style="font-size:17px">explore</span></span>
                 Dolan Semarang
             </a>
-            <div class="nav-links">
-                <a href="{{ route('destinations.index') }}" class="{{ request()->routeIs('destinations.index', 'destinations.show', 'categories.show', 'destinations.create') ? 'active' : '' }}">Tempat</a>
-                <a href="{{ route('reviews.all') }}" class="{{ request()->routeIs('reviews.*') ? 'active' : '' }}">Review</a>
-                <a href="{{ route('articles.index') }}" class="{{ request()->routeIs('articles.*') ? 'active' : '' }}">Panduan</a>
-                <a href="{{ route('community.index') }}" class="{{ request()->routeIs('community.*') ? 'active' : '' }}">Komunitas</a>
+            <div class="nav-links" style="gap:14px;flex-shrink:0">
+                <a href="{{ route('destinations.index') }}" class="{{ request()->routeIs('destinations.index', 'destinations.show', 'categories.show', 'destinations.create') ? 'active' : '' }}" style="white-space:nowrap">Tempat</a>
+                <a href="{{ route('reviews.all') }}" class="{{ request()->routeIs('reviews.*') ? 'active' : '' }}" style="white-space:nowrap">Review</a>
+                <a href="{{ route('articles.index') }}" class="{{ request()->routeIs('articles.*') ? 'active' : '' }}" style="white-space:nowrap">Panduan</a>
+                <a href="{{ route('community.index') }}" class="{{ request()->routeIs('community.*') ? 'active' : '' }}" style="white-space:nowrap">Komunitas</a>
                 @auth
-                    <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}">
+                    <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}" style="white-space:nowrap">
                         Chat
                         @if (($chatUnread = auth()->user()->chatUnreadCount()) > 0)
                             <span class="nav-badge">{{ $chatUnread > 9 ? '9+' : $chatUnread }}</span>
                         @endif
                     </a>
                     @if (auth()->user()->is_admin)
-                        <a href="{{ route('moderation.index') }}" class="{{ request()->routeIs('moderation.*') ? 'active' : '' }}">
+                        <a href="{{ route('moderation.index') }}" class="{{ request()->routeIs('moderation.*') ? 'active' : '' }}" style="white-space:nowrap">
                             Moderasi
                             @if (($openReports = \App\Models\Report::where('status', 'open')->count()) > 0)
                                 <span class="nav-badge">{{ $openReports > 9 ? '9+' : $openReports }}</span>
@@ -44,33 +44,33 @@
                     @endif
                 @endauth
             </div>
-            <form class="nav-search" method="GET" action="{{ route('search') }}" role="search">
-                <span class="material-icons" style="font-size:17px">search</span>
+            <form class="nav-search" method="GET" action="{{ route('search') }}" role="search" style="min-width:130px;max-width:210px;flex:1">
+                <span class="material-icons" style="font-size:17px;flex-shrink:0">search</span>
                 <input type="search" name="q" value="{{ request()->query('q') }}" placeholder="Cari destinasi…" aria-label="Cari destinasi" autocomplete="off" style="border:none;background:none;outline:none;flex:1;min-width:0;font:inherit;color:var(--ink);font-size:13px">
             </form>
-            <div class="nav-user">
+            <div class="nav-user" style="gap:6px;flex-shrink:0">
                 @auth
-                    <a href="{{ route('wishlist.index') }}" class="btn btn-ghost {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" style="padding:8px 10px;display:inline-flex;align-items:center;gap:4px">
+                    <a href="{{ route('wishlist.index') }}" class="btn btn-ghost {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" style="padding:7px 9px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px">
                         <span class="material-icons" style="font-size:17px;color:var(--primary)">favorite_border</span> Wishlist
                     </a>
-                    <a href="{{ route('itineraries.index') }}" class="btn btn-ghost {{ request()->routeIs('itineraries.*') ? 'active' : '' }}" style="padding:8px 10px;display:inline-flex;align-items:center;gap:4px">
+                    <a href="{{ route('itineraries.index') }}" class="btn btn-ghost {{ request()->routeIs('itineraries.*') ? 'active' : '' }}" style="padding:7px 9px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px">
                         <span class="material-icons" style="font-size:17px;color:var(--primary)">event_note</span> Trip Planner
                     </a>
                     @if (auth()->user()->is_admin)
-                        <a href="/admin" title="Buka panel admin Filament" style="display:inline-flex;align-items:center;gap:5px;background:#2B2432;color:#FFFFFF;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:10px;text-decoration:none">
+                        <a href="/admin" title="Buka panel admin Filament" style="display:inline-flex;align-items:center;gap:5px;background:#2B2432;color:#FFFFFF;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:10px;text-decoration:none;white-space:nowrap">
                             <span class="material-icons" style="font-size:15px">admin_panel_settings</span>Panel Admin
                         </a>
                     @endif
-                    <a href="{{ route('profiles.show', auth()->user()->username) }}" class="avatar" style="width:36px;height:36px;font-size:13px" title="{{ auth()->user()->name }}">
+                    <a href="{{ route('profiles.show', auth()->user()->username) }}" class="avatar" style="width:34px;height:34px;font-size:13px;flex-shrink:0" title="{{ auth()->user()->name }}">
                         {{ auth()->user()->avatar_initials }}
                     </a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;flex-shrink:0">
                         @csrf
-                        <button type="submit" class="btn btn-ghost" style="padding:8px 10px">Keluar</button>
+                        <button type="submit" class="btn btn-ghost" style="padding:7px 9px;white-space:nowrap;font-size:13px">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-ghost">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn-nav">Daftar</a>
+                    <a href="{{ route('login') }}" class="btn btn-ghost" style="white-space:nowrap">Masuk</a>
+                    <a href="{{ route('register') }}" class="btn-nav" style="white-space:nowrap">Daftar</a>
                 @endauth
             </div>
         </div>
