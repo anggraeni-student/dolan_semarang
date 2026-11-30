@@ -8,9 +8,6 @@
             <div style="font-weight:700;font-size:13.5px">
                 <a href="{{ route('profiles.show', $review->user->username) }}" style="color:var(--ink)">{{ $review->user->name }}</a>
                 <x-admin-badge :user="$review->user" />
-                @if ($review->user->badge['name'] === 'Legenda Dolan')
-                    <span class="badge-lime" style="margin-left:6px">{{ $review->user->badge['name'] }}</span>
-                @endif
             </div>
         </div>
         <div style="margin-left:auto;display:flex;align-items:center;gap:8px">

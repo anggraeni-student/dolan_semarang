@@ -3,25 +3,18 @@
 
 @section('bare')
     <div class="onboarding-wrap">
-        <div class="card" style="width:100%;max-width:560px;padding:40px;border-radius:24px">
+        <div class="card" style="width:100%;max-width:540px;padding:36px;border-radius:20px">
 
-            {{-- Logo --}}
-            <div style="text-align:center;margin-bottom:16px">
+            <div style="text-align:center;margin-bottom:14px">
                 <a href="{{ route('home') }}" class="logo" style="justify-content:center">
                     <span class="logo-mark"><span class="material-icons" style="font-size:17px">explore</span></span>
                     Dolan Semarang
                 </a>
             </div>
 
-            {{-- Header --}}
-            <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:10px">
-                <span style="width:44px;height:44px;border-radius:50%;background:var(--pink-soft);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
-                    <span class="material-icons" style="font-size:26px;color:var(--primary)">waving_hand</span>
-                </span>
-                <h2 style="margin:0;font-size:28px">Halo, dolaner!</h2>
-            </div>
-            <p style="text-align:center;font-size:14px;color:var(--ink-mid);line-height:1.5;margin-bottom:18px">
-                Pilih 3 hal yang paling kamu suka — homepage-mu akan menyesuaikan rekomendasi tempat di Semarang & sekitarnya.
+            <h2 style="text-align:center;margin:0 0 6px;font-size:24px">Pilih minatmu</h2>
+            <p style="text-align:center;font-size:13.5px;color:var(--ink-mid);margin:0 0 18px">
+                Pilih 3 kategori untuk menyesuaikan rekomendasi tempat.
             </p>
 
             <form method="POST" action="{{ route('onboarding.store') }}">
@@ -46,7 +39,7 @@
             </form>
 
             <p style="text-align:center;margin:12px 0 0">
-                <a href="{{ route('home') }}" style="font-size:13px;font-weight:600;color:var(--ink-mid)">Lewati dulu</a>
+                <a href="{{ route('home') }}" style="font-size:13px;font-weight:600;color:var(--ink-mid)">Lewati</a>
             </p>
         </div>
     </div>
@@ -62,8 +55,6 @@
     </script>
 @endsection
 
-{{-- Layout saat ini me-yield 'content' di cabang bare; cermin ini membuat
-    halaman tetap tampil utuh apa pun implementasi layout (bare/content). --}}
 @section('content')
     @yield('bare')
 @endsection

@@ -10,7 +10,6 @@ use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-
     public function all(Request $request): View
     {
         $sort = $request->query('sort', 'helpful');
@@ -98,11 +97,11 @@ class ReviewController extends Controller
             'media' => 'nullable|array|max:5',
             'media.*' => 'file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
         ], [
-            'body.min' => 'Ceritakan setidaknya 20 karakter agar review-mu membantu.',
-            'body.required' => 'Ceritakan pengalamanmu dulu ya.',
+            'body.min' => 'Ulasan minimal 20 karakter.',
+            'body.required' => 'Ulasan wajib diisi.',
             'media.max' => 'Maksimal 5 foto atau video per review.',
             'media.*.mimes' => 'Format harus JPG, PNG, WEBP, MP4, MOV, atau WEBM.',
-            'media.*.max' => 'Ukuran maksimal tiap file adalah 20 MB.',
+            'media.*.max' => 'Ukuran maksimal tiap file 20 MB.',
         ]);
 
         if ($destination->reviews()->where('user_id', $request->user()->id)->exists()) {
@@ -133,6 +132,6 @@ class ReviewController extends Controller
 
         return redirect()
             ->route('destinations.show', $destination->slug)
-            ->with('success', 'Review terkirim! Kamu dapat 50 poin. Terima kasih sudah berbagi.');
+            ->with('success', 'Review berhasil dikirim.');
     }
 }

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Dolan Semarang') — Dolan Semarang</title>
-    <meta name="description" content="@yield('meta-desc', 'Review & rekomendasi tempat asyik dikunjungi di Semarang dan sekitarnya.')">
+    <title>@yield('title', 'Dolan Semarang') - Dolan Semarang</title>
+    <meta name="description" content="@yield('meta-desc', 'Direktori tempat dan review di Semarang dan sekitarnya.')">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -13,17 +13,16 @@
 </head>
 <body>
 
-@hasSection('bare') {{-- halaman tanpa nav (auth/onboarding) --}}
+@hasSection('bare')
     @yield('bare')
 @else
     @php
         $userInitials = '';
         if (auth()->check()) {
             $rawInitials = trim((string) auth()->user()->avatar_initials);
-            if ($rawInitials === '' || $rawInitials === '??') {
-                $userInitials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', auth()->user()->name), 0, 2)) ?: 'DS';
+            if ($rawInitials === '' || $rawInitials === '??') {$userInitials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', auth()->user()->name), 0, 2)) ?: 'DS';
             } else {
-                $userInitials = $rawInitials;
+                $userInitials =$rawInitials;
             }
         }
     @endphp
@@ -43,14 +42,14 @@
                     <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}" style="white-space:nowrap">
                         Chat
                         @if (($chatUnread = auth()->user()->chatUnreadCount()) > 0)
-                            <span class="nav-badge">{{ $chatUnread > 9 ? '9+' : $chatUnread }}</span>
+                            <span class="nav-badge">{{ $chatUnread > 9 ? '9+' :$chatUnread }}</span>
                         @endif
                     </a>
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('moderation.index') }}" class="{{ request()->routeIs('moderation.*') ? 'active' : '' }}" style="white-space:nowrap">
                             Moderasi
                             @if (($openReports = \App\Models\Report::where('status', 'open')->count()) > 0)
-                                <span class="nav-badge">{{ $openReports > 9 ? '9+' : $openReports }}</span>
+                                <span class="nav-badge">{{ $openReports > 9 ? '9+' :$openReports }}</span>
                             @endif
                         </a>
                     @endif
@@ -58,7 +57,7 @@
             </div>
             <form class="nav-search" method="GET" action="{{ route('search') }}" role="search" style="min-width:110px;max-width:185px;flex:1">
                 <span class="material-icons" style="font-size:16px;flex-shrink:0">search</span>
-                <input type="search" name="q" value="{{ request()->query('q') }}" placeholder="Cari destinasi…" aria-label="Cari destinasi" autocomplete="off" style="border:none;background:none;outline:none;flex:1;min-width:0;font:inherit;color:var(--ink);font-size:12.5px">
+                <input type="search" name="q" value="{{ request()->query('q') }}" placeholder="Cari tempat..." aria-label="Cari tempat" autocomplete="off" style="border:none;background:none;outline:none;flex:1;min-width:0;font:inherit;color:var(--ink);font-size:12.5px">
             </form>
             <div class="nav-user" style="gap:5px;flex-shrink:0">
                 @auth
@@ -71,7 +70,7 @@
                         <span class="nav-hide-compact">Trip</span>
                     </a>
                     @if (auth()->user()->is_admin)
-                        <a href="/admin" title="Buka panel admin Filament" style="display:inline-flex;align-items:center;gap:4px;background:#2B2432;color:#FFFFFF;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;text-decoration:none;white-space:nowrap">
+                        <a href="/admin" title="Panel Admin" style="display:inline-flex;align-items:center;gap:4px;background:#2B2432;color:#FFFFFF;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;text-decoration:none;white-space:nowrap">
                             <span class="material-icons" style="font-size:15px">admin_panel_settings</span>Admin
                         </a>
                     @endif
@@ -101,7 +100,7 @@
                     @foreach ($categories ?? \App\Models\Category::orderBy('position')->get() as $cat)
                         <a href="{{ route('categories.show', $cat->slug) }}"
                            class="cat-chip {{ request()->routeIs('categories.show') && request()->route('slug') === $cat->slug ? 'active' : '' }}">
-                            <span class="material-icons" style="font-size:15px">{{ $cat->icon }}</span>{{ $cat->name }}
+                            <span class="material-icons" style="font-size:15px">{{ $cat->icon }}</span>{{$cat->name }}
                         </a>
                     @endforeach
                     @auth
@@ -112,7 +111,7 @@
                         <button type="button"
                                 class="cat-chip"
                                 style="border-style:dashed;font-weight:800;cursor:pointer;background:#fff;font-family:inherit"
-                                onclick="openAuthModal('login', 'Masuk atau daftar akun dulu untuk menambahkan tempat baru di Semarang.')">
+                                onclick="openAuthModal('login', 'Masuk dulu untuk menambah tempat baru.')">
                             <span class="material-icons" style="font-size:15px">add_location_alt</span>Tambah Tempat
                         </button>
                     @endauth
@@ -133,19 +132,19 @@
 
     <footer class="site-footer">
         <div class="container inner" style="padding-left:0;padding-right:0">
-            <div style="max-width:280px">
+            <div style="max-width:260px">
                 <div class="logo" style="color:#fff;margin-bottom:10px">
                     <span class="logo-mark"><span class="material-icons" style="font-size:17px">explore</span></span>
                     Dolan Semarang
                 </div>
-                <p style="color:#C9CFD6;font-size:13.5px">Review tempat sejujur teman sendiri — dari kuliner legendaris sampai sudut foto estetik, semua di Semarang dan sekitarnya.</p>
+                <p style="color:#C9CFD6;font-size:13.5px">Direktori tempat dan review dari warga Semarang.</p>
             </div>
             <div>
-                <h4>Dolan Semarang</h4>
-                <a href="{{ route('home') }}">Homepage</a>
-                <a href="{{ route('destinations.index') }}">Semua Destinasi</a>
-                <a href="{{ route('map.index') }}">Peta Destinasi</a>
-                <a href="{{ route('articles.index') }}">Panduan Perjalanan</a>
+                <h4>Menu</h4>
+                <a href="{{ route('home') }}">Beranda</a>
+                <a href="{{ route('destinations.index') }}">Semua Tempat</a>
+                <a href="{{ route('map.index') }}">Peta</a>
+                <a href="{{ route('articles.index') }}">Panduan</a>
                 <a href="{{ route('community.index') }}">Komunitas</a>
             </div>
             <div>
@@ -156,21 +155,20 @@
             </div>
             <div>
                 <h4>Komunitas</h4>
-                <a href="{{ route('profiles.show', 'dina-rahma') }}">Reviewer Teratas</a>
-                <a href="{{ route('reviews.all') }}">Jelajah Review</a>
+                <a href="{{ route('reviews.all') }}">Semua Review</a>
                 @auth
                     <a href="{{ route('destinations.create') }}">+ Tambah Tempat</a>
                     <a href="{{ route('profiles.show', auth()->user()->username) }}">Profil Saya</a>
                 @else
-                    <a href="#" onclick="event.preventDefault(); openAuthModal('login', 'Masuk atau daftar komunitas dulu untuk menambahkan tempat baru.')">+ Tambah Tempat</a>
+                    <a href="#" onclick="event.preventDefault(); openAuthModal('login', 'Masuk dulu untuk menambah tempat baru.')">+ Tambah Tempat</a>
                     <a href="#" onclick="event.preventDefault(); openAuthModal('login')">Masuk / Daftar</a>
                 @endauth
             </div>
         </div>
-        <div class="footer-bottom">© 2026 Dolan Semarang — Dibuat untuk warga & pengunjung Semarang Raya.</div>
+        <div class="footer-bottom">© 2026 Dolan Semarang</div>
     </footer>
 
-    {{-- POP-UP MODAL LOGIN / DAFTAR UNTUK PENGUNJUNG YANG BELUM LOGIN --}}
+    {{-- POP-UP MODAL LOGIN / DAFTAR --}}
     @guest
         <div id="auth-modal" class="auth-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
             <div class="auth-modal-card">
@@ -182,22 +180,22 @@
                         Dolan Semarang
                     </div>
                     <p id="auth-modal-subtitle" style="color:var(--ink-mid);font-size:13.5px;margin:8px 0 0;line-height:1.5">
-                        Gabung komunitas Dolan Semarang dulu untuk menambahkan tempat baru dan membagikan review jujurmu.
+                        Masuk atau daftar untuk menambah tempat baru dan menulis review.
                     </p>
                 </div>
 
                 {{-- Tab switcher Masuk / Daftar --}}
                 <div class="auth-modal-tabs">
                     <button type="button" id="tab-btn-login" class="auth-modal-tab active" onclick="switchAuthTab('login')">Masuk</button>
-                    <button type="button" id="tab-btn-register" class="auth-modal-tab" onclick="switchAuthTab('register')">Daftar Akun</button>
+                    <button type="button" id="tab-btn-register" class="auth-modal-tab" onclick="switchAuthTab('register')">Daftar</button>
                 </div>
 
                 {{-- Panel Masuk --}}
                 <div id="auth-panel-login">
                     @if ($errors->any() && old('_auth_modal') === 'login')
-                        <div class="flash" style="background:#FEE2E2;border:1.5px solid #DC2626;color:#991B1B;font-weight:600;margin-bottom:14px">
+                        <p style="color:#DC2626;font-size:13px;font-weight:600;margin:0 0 14px;text-align:center">
                             {{ $errors->first() }}
-                        </div>
+                        </p>
                     @endif
 
                     <form method="POST" action="{{ route('login.attempt') }}">
@@ -229,9 +227,9 @@
                 {{-- Panel Daftar --}}
                 <div id="auth-panel-register" style="display:none">
                     @if ($errors->any() && old('_auth_modal') === 'register')
-                        <div class="flash" style="background:#FEE2E2;border:1.5px solid #DC2626;color:#991B1B;font-weight:600;margin-bottom:14px">
+                        <p style="color:#DC2626;font-size:13px;font-weight:600;margin:0 0 14px;text-align:center">
                             {{ $errors->first() }}
-                        </div>
+                        </p>
                     @endif
 
                     <form method="POST" action="{{ route('register.store') }}">
@@ -257,7 +255,7 @@
                         <label class="label" for="modal-reg-password-confirm">Konfirmasi Password</label>
                         <input id="modal-reg-password-confirm" type="password" name="password_confirmation" class="input" required minlength="8">
 
-                        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px">Daftar &amp; Gabung Komunitas</button>
+                        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px">Daftar</button>
                     </form>
                 </div>
             </div>
