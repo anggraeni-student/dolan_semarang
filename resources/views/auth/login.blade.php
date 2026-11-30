@@ -19,9 +19,9 @@
         @endif
 
         @if ($errors->any())
-            <div class="flash" style="background:#FEE2E2;border:1.5px solid #DC2626;color:#991B1B;font-weight:600">
+            <p style="color:#DC2626;font-size:13px;font-weight:600;margin:0 0 14px;text-align:center">
                 {{ $errors->first() }}
-            </div>
+            </p>
         @endif
 
         <form method="POST" action="{{ route('login.attempt') }}">

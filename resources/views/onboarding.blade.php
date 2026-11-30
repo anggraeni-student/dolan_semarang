@@ -42,7 +42,7 @@
                     <div class="field-error" style="text-align:center;margin-top:10px">{{ $message }}</div>
                 @enderror
 
-                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px">Selesai — Buka Homepage-ku →</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px">Lanjut</button>
             </form>
 
             <p style="text-align:center;margin:12px 0 0">

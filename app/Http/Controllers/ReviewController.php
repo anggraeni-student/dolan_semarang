@@ -10,14 +10,13 @@ use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-    /** Halaman "Semua Review" komunitas (lintas destinasi) */
+
     public function all(Request $request): View
     {
         $sort = $request->query('sort', 'helpful');
 
         $query = Review::with('user', 'destination.category');
 
-        // filter kategori destinasi (opsional)
         $activeCategory = null;
         if ($catSlug = $request->query('kategori')) {
             $activeCategory = Category::where('slug', $catSlug)->first();
@@ -94,19 +93,40 @@ class ReviewController extends Controller
             'score_cleanliness' => 'required|integer|min:1|max:5',
             'score_facility' => 'required|integer|min:1|max:5',
             'body' => 'required|string|min:20|max:2000',
-            'photo_count' => 'nullable|integer|min:0|max:10',
+            'parking_info' => 'nullable|string|max:100',
+            'access_info' => 'nullable|string|max:100',
+            'media' => 'nullable|array|max:5',
+            'media.*' => 'file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
         ], [
             'body.min' => 'Ceritakan setidaknya 20 karakter agar review-mu membantu.',
             'body.required' => 'Ceritakan pengalamanmu dulu ya.',
+            'media.max' => 'Maksimal 5 foto atau video per review.',
+            'media.*.mimes' => 'Format harus JPG, PNG, WEBP, MP4, MOV, atau WEBM.',
+            'media.*.max' => 'Ukuran maksimal tiap file adalah 20 MB.',
         ]);
 
-        // satu review per user per destinasi
         if ($destination->reviews()->where('user_id', $request->user()->id)->exists()) {
             return back()->withErrors(['body' => 'Kamu sudah menulis review untuk destinasi ini.']);
         }
 
-        $review = $destination->reviews()->create($validated + [
+        $mediaItems = [];
+        if ($request->hasFile('media')) {
+            foreach ($request->file('media') as $file) {
+                $path = $file->store('reviews', 'public');
+                $mime = $file->getMimeType() ?? '';
+                $mediaItems[] = [
+                    'path' => 'storage/' . $path,
+                    'type' => str_starts_with($mime, 'video/') ? 'video' : 'image',
+                ];
+            }
+        }
+
+        unset($validated['media']);
+
+        $destination->reviews()->create($validated + [
             'user_id' => $request->user()->id,
+            'media' => $mediaItems,
+            'photo_count' => count($mediaItems),
             'helpful_count' => 0,
             'visited_at' => now()->toDateString(),
         ]);
