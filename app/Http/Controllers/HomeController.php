@@ -14,6 +14,11 @@ class HomeController extends Controller
 {
     public function index(Request $request): View
     {
+        $activeWilayah = $request->query('wilayah', 'semarang');
+        if (!in_array($activeWilayah, ['semarang', 'sekitar', 'semua'], true)) {
+            $activeWilayah = 'semarang';
+        }
+
         $hasFilter = $request->filled('budget') || $request->filled('area') || $request->filled('waktu');
 
         $relations = [];
@@ -25,10 +30,20 @@ class HomeController extends Controller
         }
 
         try {
-            $destinations = Destination::with($relations)->get();
+            $allDestinations = Destination::with($relations)->get();
         } catch (\Throwable $e) {
-            $destinations = new Collection();
+            $allDestinations = new Collection();
         }
+
+        $countSemarang = $allDestinations->filter(fn ($d) => $this->isKotaSemarang($d))->count();
+        $countSekitar  = $allDestinations->filter(fn ($d) => !$this->isKotaSemarang($d))->count();
+        $countSemua    = $allDestinations->count();
+
+        $destinations = match ($activeWilayah) {
+            'semarang' => $allDestinations->filter(fn ($d) => $this->isKotaSemarang($d)),
+            'sekitar'  => $allDestinations->filter(fn ($d) => !$this->isKotaSemarang($d)),
+            default    => $allDestinations,
+        };
 
         if ($request->filled('budget')) {
             $destinations = $destinations->filter(
@@ -50,31 +65,86 @@ class HomeController extends Controller
 
         $destinations = $destinations->sortByDesc(fn ($d) => $d->rating ?? 0)->values();
 
-        if (!$hasFilter) {
-            $destinations = $destinations->take(6);
+        if (!$hasFilter && $activeWilayah !== 'semua') {
+            $destinations = $destinations->take(8);
         }
 
-        // Rekomendasi personal jika user sudah login & punya minat
         $forYou = null;
         try {
             if ($request->user() && $request->user()->interests->isNotEmpty()) {
                 $slugs = $request->user()->interests->pluck('slug');
-                $forYou = Destination::with($relations)
-                    ->whereHas('category', fn ($q) => $q->whereIn('slug', $slugs))
-                    ->get()
+                $matched = $allDestinations->filter(
+                    fn ($d) => $d->category && $slugs->contains($d->category->slug)
+                );
+
+                $semarangMatched = $matched->filter(fn ($d) => $this->isKotaSemarang($d));
+                $forYou = ($semarangMatched->isNotEmpty() ? $semarangMatched : $matched)
                     ->sortByDesc(fn ($d) => $d->rating ?? 0)
-                    ->take(3);
+                    ->take(4)
+                    ->values();
             }
         } catch (\Throwable $e) {
             $forYou = null;
         }
 
         return view('home', [
-            'categories' => Category::orderBy('position')->get(),
-            'destinations' => $destinations,
-            'forYou' => $forYou,
-            'articles' => Article::with('author')->latest()->take(2)->get(),
-            'topUsers' => User::withCount('reviews')->orderByDesc('reviews_count')->take(3)->get(),
+            'categories'    => Category::orderBy('position')->get(),
+            'destinations'  => $destinations,
+            'forYou'        => $forYou,
+            'activeWilayah' => $activeWilayah,
+            'countSemarang' => $countSemarang,
+            'countSekitar'  => $countSekitar,
+            'countSemua'    => $countSemua,
+            'articles'      => Article::with('author')->latest()->take(2)->get(),
+            'topUsers'      => User::withCount('reviews')->orderByDesc('reviews_count')->take(3)->get(),
         ]);
+    }
+
+    private function isKotaSemarang(Destination $d): bool
+    {
+        $text = strtolower(implode(' ', array_filter([
+            $d->city ?? '',
+            $d->location ?? '',
+            $d->address ?? '',
+            $d->area ?? '',
+        ])));
+
+        $outsideKeywords = [
+            'kab. semarang',
+            'kabupaten semarang',
+            'demak',
+            'salatiga',
+            'bandungan',
+            'ambarawa',
+            'ungaran',
+            'kendal',
+            'banyubiru',
+            'getasan',
+            'bawen',
+            'tuntang',
+            'sumowono',
+            'bergas',
+            'pringapus',
+            'susukan',
+            'kaliwungu',
+            'boja',
+            'limbangan',
+            'cepu',
+            'blora',
+            'boyolali',
+            'magelang',
+            'jepara',
+            'kudus',
+            'grobogan',
+            'batang',
+        ];
+
+        foreach ($outsideKeywords as $keyword) {
+            if (str_contains($text, $keyword)) {
+                return false;
+            }
+        }
+
+        return str_contains($text, 'kota semarang') || str_contains($text, 'semarang');
     }
 }
