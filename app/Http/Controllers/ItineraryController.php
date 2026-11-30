@@ -13,15 +13,35 @@ use Illuminate\View\View;
 
 class ItineraryController extends Controller
 {
-    // Daftar semua rencana trip milik user
+    // Daftar rencana trip mendatang & riwayat trip milik user
     public function index(): View
     {
-        $itineraries = Itinerary::with('items.destination')
+        $allItineraries = Itinerary::with('items.destination')
             ->where('user_id', Auth::id())
+            ->orderByRaw('trip_date IS NULL, trip_date ASC')
             ->latest()
             ->get();
 
-        return view('itineraries.index', compact('itineraries'));
+        $today = now()->startOfDay();
+
+        // Rencana mendatang atau yang tanggalnya masih fleksibel
+        $upcomingTrips = $allItineraries->filter(function ($trip) use ($today) {
+            return is_null($trip->trip_date) || $trip->trip_date->gte($today);
+        })->values();
+
+        // Riwayat trip yang tanggalnya sudah lewat dari hari ini
+        $historyTrips = $allItineraries->filter(function ($trip) use ($today) {
+            return !is_null($trip->trip_date) && $trip->trip_date->lt($today);
+        })->sortByDesc('trip_date')->values();
+
+        // Total destinasi dari trip yang sudah selesai
+        $visitedDestinationsCount = $historyTrips->sum(fn ($trip) => $trip->items->count());
+
+        return view('itineraries.index', compact(
+            'upcomingTrips',
+            'historyTrips',
+            'visitedDestinationsCount'
+        ));
     }
 
     // Simpan rencana trip baru
@@ -51,7 +71,6 @@ class ItineraryController extends Controller
 
         $itinerary->load('items.destination.category');
 
-        // Ambil destinasi dari wishlist user & semua destinasi untuk pilihan dropdown
         $wishlistedDestinations = Wishlist::with('destination')
             ->where('user_id', Auth::id())
             ->get()
