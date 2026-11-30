@@ -29,7 +29,7 @@
 
                 <div class="interest-grid">
                     @foreach ($interests as $interest)
-                        @php ($isSelected = in_array($interest->slug, ['kuliner', 'sejarah', 'nongkrong']))
+                        @php($isSelected = in_array($interest->id, old('interests', [])))
                         <div class="interest-tile {{ $isSelected ? 'selected' : '' }}" data-id="{{ $interest->id }}">
                             <input type="checkbox" name="interests[]" value="{{ $interest->id }}" {{ $isSelected ? 'checked' : '' }} style="display:none">
                             <span class="material-icons">{{ $interest->icon }}</span>

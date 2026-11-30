@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
@@ -26,21 +27,36 @@ class AuthController extends Controller
             'password' => 'required',
         ], [
             'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        // 1. Cek apakah email sudah terdaftar
+        $user = User::where('email', $credentials['email'])->first();
 
-            // user baru tanpa minat → onboarding
-            if (Auth::user()->interests->isEmpty()) {
-                return redirect()->intended(route('onboarding'));
-            }
-
-            return redirect()->intended(route('home'));
+        if (!$user) {
+            return back()
+                ->withErrors(['email' => 'Belum ada akun tersebut yang terdaftar.'])
+                ->onlyInput('email');
         }
 
-        return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
+        // 2. Cek apakah password cocok
+        if (!Hash::check($credentials['password'], $user->password)) {
+            return back()
+                ->withErrors(['password' => 'Email atau password salah.'])
+                ->onlyInput('email');
+        }
+
+        // 3. Login dan arahkan sesuai status onboarding
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        // user baru tanpa minat → onboarding
+        if (Auth::user()->interests->isEmpty()) {
+            return redirect()->intended(route('onboarding'));
+        }
+
+        return redirect()->intended(route('home'));
     }
 
     public function showRegister(): View
