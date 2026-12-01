@@ -5,15 +5,28 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Destination extends Model
 {
     protected $fillable = [
-        'slug', 'name', 'category_id', 'location', 'description', 'hero_image',
-        'lat', 'lng', 'htm', 'opening_hours', 'best_time', 'access_info', 'is_featured',
+        'slug',
+        'name',
+        'category_id',
+        'location',
+        'area',
+        'description',
+        'hero_image',
+        'lat',
+        'lng',
+        'htm',
+        'budget_tier',
+        'opening_hours',
+        'best_time',
+        'access_info',
+        'is_featured',
         'created_by',
     ];
 
@@ -22,6 +35,15 @@ class Destination extends Model
         'lng' => 'float',
         'is_featured' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Destination $destination) {
+            $destination->reviews()->delete();
+            $destination->reports()->delete();
+            $destination->collections()->detach();
+        });
+    }
 
     public function category(): BelongsTo
     {

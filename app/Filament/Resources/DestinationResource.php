@@ -14,10 +14,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Actions;
 use Filament\Tables;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
-use Illuminate\Database\Eloquent\Builder;
 
 class DestinationResource extends Resource
 {
@@ -27,7 +25,9 @@ class DestinationResource extends Resource
 
     protected static ?string $navigationLabel = 'Destinasi';
 
-    protected static ?string $modelLabel = 'destinasi';
+    protected static ?string $modelLabel = 'Destinasi';
+
+    protected static ?string $pluralModelLabel = 'Destinasi';
 
     protected static \UnitEnum|string|null $navigationGroup = 'Konten';
 
@@ -66,7 +66,7 @@ class DestinationResource extends Resource
                         ->label('Lokasi')
                         ->required()
                         ->maxLength(150)
-                        ->helperText('Contoh: Papua Barat Daya'),
+                        ->helperText('Contoh: Semarang Tengah, Kota Semarang'),
 
                     Textarea::make('description')
                         ->label('Deskripsi')
@@ -77,7 +77,7 @@ class DestinationResource extends Resource
                     TextInput::make('hero_image')
                         ->label('Path Gambar Hero')
                         ->required()
-                        ->helperText('Relatif ke public/, contoh: images/raja-ampat.jpg'),
+                        ->helperText('Relatif ke public/, contoh: images/lawang-sewu.jpg'),
                 ]),
 
                 Section::make('Detail Kunjungan')->columns(2)->schema([
@@ -85,7 +85,7 @@ class DestinationResource extends Resource
                     TextInput::make('lng')->label('Longitude')->numeric()->step(0.0000001),
                     TextInput::make('htm')->label('HTM (Rp)')->numeric()->default(0)->prefix('Rp'),
                     TextInput::make('opening_hours')->label('Jam Buka')->placeholder('07.00–17.00'),
-                    TextInput::make('best_time')->label('Waktu Terbaik')->placeholder('Okt–Apr'),
+                    TextInput::make('best_time')->label('Waktu Terbaik')->placeholder('Pagi / Sunrise'),
                     TextInput::make('access_info')->label('Info Akses'),
                     Toggle::make('is_featured')->label('Tampilkan di Beranda')->default(false)->columnSpanFull(),
                 ]),
