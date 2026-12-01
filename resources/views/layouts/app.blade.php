@@ -20,9 +20,10 @@
         $userInitials = '';
         if (auth()->check()) {
             $rawInitials = trim((string) auth()->user()->avatar_initials);
-            if ($rawInitials === '' || $rawInitials === '??') {$userInitials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', auth()->user()->name), 0, 2)) ?: 'DS';
+            if ($rawInitials === '' || $rawInitials === '??') {
+                $userInitials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', auth()->user()->name), 0, 2)) ?: 'DS';
             } else {
-                $userInitials =$rawInitials;
+                $userInitials = $rawInitials;
             }
         }
     @endphp
@@ -42,14 +43,14 @@
                     <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}" style="white-space:nowrap">
                         Chat
                         @if (($chatUnread = auth()->user()->chatUnreadCount()) > 0)
-                            <span class="nav-badge">{{ $chatUnread > 9 ? '9+' :$chatUnread }}</span>
+                            <span class="nav-badge">{{ $chatUnread > 9 ? '9+' : $chatUnread }}</span>
                         @endif
                     </a>
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('moderation.index') }}" class="{{ request()->routeIs('moderation.*') ? 'active' : '' }}" style="white-space:nowrap">
                             Moderasi
                             @if (($openReports = \App\Models\Report::where('status', 'open')->count()) > 0)
-                                <span class="nav-badge">{{ $openReports > 9 ? '9+' :$openReports }}</span>
+                                <span class="nav-badge">{{ $openReports > 9 ? '9+' : $openReports }}</span>
                             @endif
                         </a>
                     @endif
@@ -100,7 +101,7 @@
                     @foreach ($categories ?? \App\Models\Category::orderBy('position')->get() as $cat)
                         <a href="{{ route('categories.show', $cat->slug) }}"
                            class="cat-chip {{ request()->routeIs('categories.show') && request()->route('slug') === $cat->slug ? 'active' : '' }}">
-                            <span class="material-icons" style="font-size:15px">{{ $cat->icon }}</span>{{$cat->name }}
+                            <span class="material-icons" style="font-size:15px">{{ $cat->icon }}</span>{{ $cat->name }}
                         </a>
                     @endforeach
                     @auth
@@ -130,16 +131,17 @@
         @yield('content')
     </main>
 
-    <footer class="site-footer">
-        <div class="container inner" style="padding-left:0;padding-right:0">
-            <div style="max-width:260px">
-                <div class="logo" style="color:#fff;margin-bottom:10px">
+    <footer class="ds-footer">
+        <div class="container ds-footer-grid">
+            <div class="ds-footer-brand">
+                <a href="{{ route('home') }}" class="logo" style="color:var(--ink);margin-bottom:10px">
                     <span class="logo-mark"><span class="material-icons" style="font-size:17px">explore</span></span>
                     Dolan Semarang
-                </div>
-                <p style="color:#C9CFD6;font-size:13.5px">Direktori tempat dan review dari warga Semarang.</p>
+                </a>
+                <p>Berbagi info dan review tempat di Semarang.</p>
             </div>
-            <div>
+
+            <div class="ds-footer-col">
                 <h4>Menu</h4>
                 <a href="{{ route('home') }}">Beranda</a>
                 <a href="{{ route('destinations.index') }}">Semua Tempat</a>
@@ -147,25 +149,31 @@
                 <a href="{{ route('articles.index') }}">Panduan</a>
                 <a href="{{ route('community.index') }}">Komunitas</a>
             </div>
-            <div>
+
+            <div class="ds-footer-col">
                 <h4>Kategori</h4>
                 @foreach (\App\Models\Category::orderBy('position')->limit(5)->get() as $cat)
                     <a href="{{ route('categories.show', $cat->slug) }}">{{ $cat->name }}</a>
                 @endforeach
             </div>
-            <div>
-                <h4>Komunitas</h4>
+
+            <div class="ds-footer-col">
+                <h4>Kontribusi</h4>
                 <a href="{{ route('reviews.all') }}">Semua Review</a>
                 @auth
-                    <a href="{{ route('destinations.create') }}">+ Tambah Tempat</a>
+                    <a href="{{ route('destinations.create') }}">Tambah Tempat</a>
                     <a href="{{ route('profiles.show', auth()->user()->username) }}">Profil Saya</a>
                 @else
-                    <a href="#" onclick="event.preventDefault(); openAuthModal('login', 'Masuk dulu untuk menambah tempat baru.')">+ Tambah Tempat</a>
+                    <a href="#" onclick="event.preventDefault(); openAuthModal('login', 'Masuk dulu untuk menambah tempat baru.')">Tambah Tempat</a>
                     <a href="#" onclick="event.preventDefault(); openAuthModal('login')">Masuk / Daftar</a>
                 @endauth
             </div>
         </div>
-        <div class="footer-bottom">© 2026 Dolan Semarang</div>
+
+        <div class="container ds-footer-bottom">
+            <span>© 2026 Dolan Semarang</span>
+            <span>Semarang, Jawa Tengah</span>
+        </div>
     </footer>
 
     {{-- POP-UP MODAL LOGIN / DAFTAR --}}
@@ -308,6 +316,68 @@
     @endguest
 
     <style>
+        .ds-footer {
+            margin-top: 64px;
+            background: #F8F9FA;
+            border-top: 1px solid #E5E7EB;
+            color: #52525B;
+            padding: 48px 0 24px;
+        }
+        .ds-footer-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1fr;
+            gap: 32px;
+            padding-bottom: 36px;
+        }
+        .ds-footer-brand p {
+            margin: 0;
+            max-width: 280px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #71717A;
+        }
+        .ds-footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .ds-footer-col h4 {
+            margin: 0 0 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #18181B;
+        }
+        .ds-footer-col a {
+            font-size: 13.5px;
+            color: #52525B;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .ds-footer-col a:hover {
+            color: var(--primary);
+        }
+        .ds-footer-bottom {
+            border-top: 1px solid #E5E7EB;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12.5px;
+            color: #A1A1AA;
+        }
+        @media (max-width: 768px) {
+            .ds-footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+            .ds-footer-brand {
+                grid-column: 1 / -1;
+            }
+        }
         .nav-badge {
             display: inline-block; min-width: 17px; padding: 1px 5px; margin-left: 4px;
             background: #E23A4E; color: #fff; font-size: 10px; font-weight: 800;
@@ -393,6 +463,7 @@
         @media (max-width: 1180px) {
             .nav-hide-compact { display: none; }
         }
+        .crumb, .breadcrumb, .breadcrumbs { display: none !important; }
     </style>
 @endif
 

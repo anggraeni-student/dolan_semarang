@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Semua Destinasi di Semarang Raya')
+@section('title', 'Semua Destinasi di Semarang')
 
 @section('content')
     <div class="crumb">
@@ -10,8 +10,8 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px">
         <div>
             <h1 style="margin:0">Semua Destinasi</h1>
-            <p style="color:var(--ink-mid);margin:6px 0 0;font-size:14px">
-                {{ $destinations->count() }} tempat di Semarang & sekitarnya · pilih kategori di strip atas untuk memfilter
+            <p style="color:var(--ink-mid);margin:6px 0 0;font-size:14.5px">
+                Cari review tempat di Semarang dan sekitarnya
             </p>
         </div>
         @auth
