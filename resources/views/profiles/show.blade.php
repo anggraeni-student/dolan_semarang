@@ -17,7 +17,7 @@
                 <span class="badge-lime"><span class="material-icons" style="font-size:13px">verified</span>{{ $profileUser->badge['name'] }}</span>
                 <span class="card-meta" style="font-weight:700">Level {{ $profileUser->badge['level'] }}</span>
             </div>
-            <div class="card-meta" style="margin-top:3px">@{{ $profileUser->username }}</div>
+            <div class="card-meta" style="margin-top:3px">{{ '@' . $profileUser->username }}</div>
             @if ($profileUser->bio)
                 <p style="margin:4px 0 0;color:var(--ink-mid);font-size:13.5px">{{ $profileUser->bio }}</p>
             @endif
@@ -153,7 +153,7 @@
                             <span class="material-icons" style="font-size:17px;color:var(--primary)">add_location_alt</span>
                             Kontribusi Tempat
                         </div>
-                        <p style="font-size:12.5px;color:var(--ink-mid);line-height:1.55;margin:0 0 10px">Tahu tempat asyik yang belum ada di Dolan Semarang? Tambahkan sendiri — tanpa perlu admin.</p>
+                        <p style="font-size:12.5px;color:var(--ink-mid);line-height:1.55;margin:0 0 10px">Tahu tempat yang belum ada di Dolan Semarang? Kamu bisa menambahkan sendiri tanpa perlu admin.</p>
                         <a href="{{ route('destinations.create') }}" class="btn btn-outline" style="width:100%;text-align:center">+ Tambah Tempat Baru</a>
                     </div>
                 @endif

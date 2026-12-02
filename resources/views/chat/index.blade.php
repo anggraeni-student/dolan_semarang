@@ -65,7 +65,7 @@
                                 <div style="font-weight:800;font-size:14px">{{ $active->user->name }}
                                     <x-admin-badge :user="$active->user" />
                                 </div>
-                                <div class="card-meta">@{{ $active->user->username }} · member sejak {{ $active->user->created_at->translatedFormat('M Y') }}</div>
+                                <div class="card-meta">{{ '@' . $active->user->username }} · member sejak {{ $active->user->created_at->translatedFormat('M Y') }}</div>
                             </div>
                         @else
                             <span style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#2B2432;color:#fff;align-items:center;justify-content:center;flex-shrink:0">
