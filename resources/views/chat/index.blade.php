@@ -13,8 +13,8 @@
         <div>
             <h1 style="margin:0">Kotak Chat</h1>
             <p style="color:var(--ink-mid);font-size:13.5px;margin:5px 0 0">
-                Ngobrol langsung sama tim admin — tanya apa saja, laporan masukmu juga dibalas dari sini.
-            </p>
+                
+            </p>Hubungi admin atau cek balasan laporanmu di sini.
         </div>
     </div>
 

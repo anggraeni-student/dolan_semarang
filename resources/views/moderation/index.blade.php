@@ -13,7 +13,7 @@
         <div>
             <h1 style="margin:0">Moderasi Konten</h1>
             <p style="color:var(--ink-mid);font-size:13.5px;margin:5px 0 0">
-                Tinjau laporan dari user — hapus konten, kirim peringatan lewat chat, atau abaikan. Semua dari dashboard biasa, tanpa buka panel admin.
+                Tinjau dan tindak lanjuti laporan konten dari pengguna.
             </p>
         </div>
         <a href="/admin" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px">
