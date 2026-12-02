@@ -14,7 +14,7 @@
     </div>
 
     <div style="font-size:13px;color:var(--ink-mid);margin-top:6px">
-        Ingin ganti kategori? Pakai strip kategori di atas —
+        Pilih kategori lain di atas,
         <a href="{{ route('destinations.index') }}" style="color:var(--primary);font-weight:700">atau lihat semua destinasi ›</a>
     </div>
 
