@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/rencana-trip/{itinerary}', [ItineraryController::class, 'destroy'])->name('itineraries.destroy');
     Route::post('/rencana-trip/{itinerary}/items', [ItineraryController::class, 'storeItem'])->name('itineraries.items.store');
     Route::delete('/rencana-trip/{itinerary}/items/{item}', [ItineraryController::class, 'destroyItem'])->name('itineraries.items.destroy');
+    Route::put('/rencana-trip/{itinerary}', [ItineraryController::class, 'update'])->name('itineraries.update');
 
     Route::post('/destinasi/baru', [DestinationController::class, 'store'])->name('destinations.store');
     Route::post('/u/{username}/update', [ProfileController::class, 'update'])->name('profiles.update');

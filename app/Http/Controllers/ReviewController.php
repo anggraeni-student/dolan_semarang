@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
@@ -42,7 +43,6 @@ class ReviewController extends Controller
         ]);
     }
 
-    /** Halaman "Semua Review" untuk satu destinasi */
     public function index(string $slug): View
     {
         $destination = Destination::where('slug', $slug)->firstOrFail();
@@ -70,7 +70,6 @@ class ReviewController extends Controller
         ]);
     }
 
-    /** Form tulis review */
     public function create(string $slug): View
     {
         $destination = Destination::where('slug', $slug)->firstOrFail();
@@ -81,7 +80,6 @@ class ReviewController extends Controller
         ]);
     }
 
-    /** Simpan review baru */
     public function store(Request $request, string $slug)
     {
         $destination = Destination::where('slug', $slug)->firstOrFail();
@@ -110,11 +108,19 @@ class ReviewController extends Controller
 
         $mediaItems = [];
         if ($request->hasFile('media')) {
+            $uploadDir = public_path('images/uploads/reviews');
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
             foreach ($request->file('media') as $file) {
-                $path = $file->store('reviews', 'public');
                 $mime = $file->getMimeType() ?? '';
+                $ext = $file->getClientOriginalExtension();
+                $filename = $destination->slug . '-' . time() . '-' . Str::random(6) . '.' . $ext;
+                $file->move($uploadDir, $filename);
+
                 $mediaItems[] = [
-                    'path' => 'storage/' . $path,
+                    'path' => 'images/uploads/reviews/' . $filename,
                     'type' => str_starts_with($mime, 'video/') ? 'video' : 'image',
                 ];
             }

@@ -13,7 +13,6 @@ use Illuminate\View\View;
 
 class ItineraryController extends Controller
 {
-    // Daftar rencana trip mendatang & riwayat trip milik user
     public function index(): View
     {
         $allItineraries = Itinerary::with('items.destination')
@@ -24,17 +23,14 @@ class ItineraryController extends Controller
 
         $today = now()->startOfDay();
 
-        // Rencana mendatang atau yang tanggalnya masih fleksibel
         $upcomingTrips = $allItineraries->filter(function ($trip) use ($today) {
-            return is_null($trip->trip_date) || $trip->trip_date->gte($today);
+            return is_null($trip->trip_date) or $trip->trip_date->gte($today);
         })->values();
 
-        // Riwayat trip yang tanggalnya sudah lewat dari hari ini
         $historyTrips = $allItineraries->filter(function ($trip) use ($today) {
             return !is_null($trip->trip_date) && $trip->trip_date->lt($today);
         })->sortByDesc('trip_date')->values();
 
-        // Total destinasi dari trip yang sudah selesai
         $visitedDestinationsCount = $historyTrips->sum(fn ($trip) => $trip->items->count());
 
         return view('itineraries.index', compact(
@@ -44,7 +40,6 @@ class ItineraryController extends Controller
         ));
     }
 
-    // Simpan rencana trip baru
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -61,10 +56,28 @@ class ItineraryController extends Controller
         ]);
 
         return redirect()->route('itineraries.show', $itinerary)
-            ->with('success', 'Rencana trip berhasil dibuat! Silakan tambahkan destinasi kunjungan.');
+            ->with('success', 'Rencana trip berhasil dibuat.');
     }
 
-    // Detail jadwal dalam 1 rencana trip
+    public function update(Request $request, Itinerary $itinerary): RedirectResponse
+    {
+        abort_if($itinerary->user_id !== Auth::id(), 403);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:150',
+            'trip_date' => 'nullable|date',
+            'description' => 'nullable|string|max:500',
+        ]);
+
+        $itinerary->update([
+            'title' => $validated['title'],
+            'trip_date' => $validated['trip_date'] ?? null,
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        return back()->with('success', 'Rencana trip berhasil diperbarui.');
+    }
+
     public function show(Itinerary $itinerary): View
     {
         abort_if($itinerary->user_id !== Auth::id(), 403);
@@ -82,7 +95,6 @@ class ItineraryController extends Controller
         return view('itineraries.show', compact('itinerary', 'wishlistedDestinations', 'allDestinations'));
     }
 
-    // Tambahkan destinasi ke dalam jadwal trip
     public function storeItem(Request $request, Itinerary $itinerary): RedirectResponse
     {
         abort_if($itinerary->user_id !== Auth::id(), 403);
@@ -102,20 +114,18 @@ class ItineraryController extends Controller
             'notes' => $validated['notes'] ?? null,
         ]);
 
-        return back()->with('success', 'Destinasi berhasil ditambahkan ke jadwal trip!');
+        return back()->with('success', 'Destinasi berhasil ditambahkan ke jadwal trip.');
     }
 
-    // Hapus 1 destinasi dari jadwal trip
     public function destroyItem(Itinerary $itinerary, ItineraryItem $item): RedirectResponse
     {
-        abort_if($itinerary->user_id !== Auth::id() || $item->itinerary_id !== $itinerary->id, 403);
+        abort_if($itinerary->user_id !== Auth::id() or $item->itinerary_id !== $itinerary->id, 403);
 
         $item->delete();
 
         return back()->with('success', 'Jadwal kunjungan dihapus.');
     }
 
-    // Hapus keseluruhan rencana trip
     public function destroy(Itinerary $itinerary): RedirectResponse
     {
         abort_if($itinerary->user_id !== Auth::id(), 403);
