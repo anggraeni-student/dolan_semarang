@@ -90,7 +90,6 @@
         </div>
     </nav>
 
-    {{-- Strip kategori di halaman destinasi --}}
     @php
         $showCatStrip = request()->routeIs('destinations.index', 'categories.show', 'destinations.show', 'destinations.create');
     @endphp
@@ -176,7 +175,6 @@
         </div>
     </footer>
 
-    {{-- POP-UP MODAL LOGIN / DAFTAR --}}
     @guest
         <div id="auth-modal" class="auth-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
             <div class="auth-modal-card">
@@ -192,13 +190,11 @@
                     </p>
                 </div>
 
-                {{-- Tab switcher Masuk / Daftar --}}
                 <div class="auth-modal-tabs">
                     <button type="button" id="tab-btn-login" class="auth-modal-tab active" onclick="switchAuthTab('login')">Masuk</button>
                     <button type="button" id="tab-btn-register" class="auth-modal-tab" onclick="switchAuthTab('register')">Daftar</button>
                 </div>
 
-                {{-- Panel Masuk --}}
                 <div id="auth-panel-login">
                     @if ($errors->any() && old('_auth_modal') === 'login')
                         <p style="color:#DC2626;font-size:13px;font-weight:600;margin:0 0 14px;text-align:center">
@@ -232,7 +228,6 @@
                     </form>
                 </div>
 
-                {{-- Panel Daftar --}}
                 <div id="auth-panel-register" style="display:none">
                     @if ($errors->any() && old('_auth_modal') === 'register')
                         <p style="color:#DC2626;font-size:13px;font-weight:600;margin:0 0 14px;text-align:center">
@@ -465,6 +460,66 @@
         }
         .crumb, .breadcrumb, .breadcrumbs { display: none !important; }
     </style>
+@endif
+
+@if (!request()->is('chat*'))
+    <a href="{{ url('/chat') }}" id="floating-chat-btn" title="Chat Admin"
+       style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; width: 54px; height: 54px; border-radius: 50%; background: #e11d48; color: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.22); text-decoration: none; cursor: grab; touch-action: none; user-select: none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+        </svg>
+    </a>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('floating-chat-btn');
+            if (!btn) return;
+
+            let isDragging = false, hasMoved = false;
+            let startX, startY, startLeft, startTop;
+
+            btn.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                hasMoved = false;
+                const rect = btn.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                startLeft = rect.left;
+                startTop = rect.top;
+                btn.style.cursor = 'grabbing';
+                btn.setPointerCapture(e.pointerId);
+            });
+
+            btn.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                    hasMoved = true;
+                    const maxX = window.innerWidth - btn.offsetWidth - 8;
+                    const maxY = window.innerHeight - btn.offsetHeight - 8;
+                    const nextLeft = Math.min(Math.max(8, startLeft + dx), maxX);
+                    const nextTop = Math.min(Math.max(8, startTop + dy), maxY);
+
+                    btn.style.left = nextLeft + 'px';
+                    btn.style.top = nextTop + 'px';
+                    btn.style.right = 'auto';
+                    btn.style.bottom = 'auto';
+                }
+            });
+
+            btn.addEventListener('pointerup', (e) => {
+                isDragging = false;
+                btn.style.cursor = 'grab';
+                btn.releasePointerCapture(e.pointerId);
+            });
+
+            btn.addEventListener('click', (e) => {
+                if (hasMoved) e.preventDefault();
+            });
+        })();
+    </script>
 @endif
 
 </body>

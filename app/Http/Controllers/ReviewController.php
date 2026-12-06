@@ -134,4 +134,28 @@ class ReviewController extends Controller
             ->route('destinations.show', $destination->slug)
             ->with('success', 'Review berhasil dikirim.');
     }
+
+    public function toggleHelpful(Request $request, Review $review)
+    {
+        $liked = $request->session()->get('helpful_reviews', []);
+
+        if (in_array($review->id, $liked, true)) {
+            if ($review->helpful_count > 0) {
+                $review->decrement('helpful_count');
+            }
+            $liked = array_values(array_diff($liked, [$review->id]));
+            $active = false;
+        } else {
+            $review->increment('helpful_count');
+            $liked[] = $review->id;
+            $active = true;
+        }
+
+        $request->session()->put('helpful_reviews', $liked);
+
+        return response()->json([
+            'helpful_count' => (int) $review->fresh()->helpful_count,
+            'active' => $active,
+        ]);
+    }
 }
