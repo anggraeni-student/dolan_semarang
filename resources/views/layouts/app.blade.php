@@ -78,17 +78,105 @@
                     <a href="{{ route('profiles.show', auth()->user()->username) }}" class="avatar" style="width:32px;height:32px;font-size:12.5px;flex-shrink:0" title="{{ auth()->user()->name }}">
                         {{ $userInitials }}
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" style="margin:0;flex-shrink:0">
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;flex-shrink:0" class="desktop-only-logout">
                         @csrf
                         <button type="submit" class="btn btn-ghost" style="padding:6px 8px;white-space:nowrap;font-size:12.5px">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-ghost" style="white-space:nowrap">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn-nav" style="white-space:nowrap">Daftar</a>
+                    <a href="{{ route('login') }}" class="btn btn-ghost desktop-auth-btn" style="white-space:nowrap">Masuk</a>
+                    <a href="{{ route('register') }}" class="btn-nav desktop-auth-btn" style="white-space:nowrap">Daftar</a>
+                @endauth
+
+                {{-- Tombol Search & Menu Hamburger Khusus Mobile --}}
+                <button type="button" class="mobile-nav-btn" onclick="toggleMobilePanel('search')" aria-label="Cari tempat">
+                    <span class="material-icons" style="font-size:20px">search</span>
+                </button>
+                <button type="button" class="mobile-nav-btn" id="mobile-menu-toggle" onclick="toggleMobilePanel('menu')" aria-label="Buka menu navigasi">
+                    <span class="material-icons" id="mobile-menu-icon" style="font-size:22px">menu</span>
+                </button>
+            </div>
+        </div>
+
+        {{-- Search Bar Dropdown Mobile --}}
+        <div id="mobile-search-bar" class="mobile-drawer">
+            <div class="container" style="padding-top:10px;padding-bottom:10px">
+                <form method="GET" action="{{ route('search') }}" role="search" class="mobile-search-form">
+                    <span class="material-icons" style="font-size:18px;color:var(--ink-mid)">search</span>
+                    <input type="search" id="mobile-search-input" name="q" value="{{ request()->query('q') }}" placeholder="Cari tempat, kuliner, atau wisata..." aria-label="Cari tempat" autocomplete="off">
+                    <button type="submit" class="btn-nav" style="padding:6px 14px;font-size:12.5px">Cari</button>
+                </form>
+            </div>
+        </div>
+
+        {{-- Menu Navigasi Drawer Mobile --}}
+        <div id="mobile-nav-drawer" class="mobile-drawer">
+            <div class="container mobile-drawer-inner">
+                <a href="{{ route('home') }}" class="mobile-nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                    <span class="material-icons">home</span> Beranda
+                </a>
+                <a href="{{ route('destinations.index') }}" class="mobile-nav-link {{ request()->routeIs('destinations.index', 'destinations.show', 'categories.show', 'destinations.create') ? 'active' : '' }}">
+                    <span class="material-icons">place</span> Tempat
+                </a>
+                <a href="{{ route('reviews.all') }}" class="mobile-nav-link {{ request()->routeIs('reviews.*') ? 'active' : '' }}">
+                    <span class="material-icons">rate_review</span> Review
+                </a>
+                <a href="{{ route('articles.index') }}" class="mobile-nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}">
+                    <span class="material-icons">menu_book</span> Panduan
+                </a>
+                <a href="{{ route('community.index') }}" class="mobile-nav-link {{ request()->routeIs('community.*') ? 'active' : '' }}">
+                    <span class="material-icons">forum</span> Komunitas
+                </a>
+
+                @auth
+                    <a href="{{ route('chat.index') }}" class="mobile-nav-link {{ request()->routeIs('chat.*') ? 'active' : '' }}">
+                        <span class="material-icons">chat</span> Chat
+                        @if (($chatUnread = auth()->user()->chatUnreadCount()) > 0)
+                            <span class="nav-badge">{{ $chatUnread > 9 ? '9+' : $chatUnread }}</span>
+                        @endif
+                    </a>
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('moderation.index') }}" class="mobile-nav-link {{ request()->routeIs('moderation.*') ? 'active' : '' }}">
+                            <span class="material-icons">gavel</span> Moderasi
+                        </a>
+                    @endif
+                    <div class="mobile-drawer-divider"></div>
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0">
+                        @csrf
+                        <button type="submit" class="mobile-nav-link" style="width:100%;border:none;background:none;text-align:left;cursor:pointer;color:#DC2626;font-family:inherit">
+                            <span class="material-icons">logout</span> Keluar
+                        </button>
+                    </form>
+                @else
+                    <div class="mobile-drawer-divider"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px">
+                        <a href="{{ route('login') }}" class="btn btn-ghost" style="text-align:center;border:1px solid #E5E7EB">Masuk</a>
+                        <a href="{{ route('register') }}" class="btn-nav" style="text-align:center">Daftar</a>
+                    </div>
                 @endauth
             </div>
         </div>
     </nav>
+
+    <script>
+        function toggleMobilePanel(type) {
+            const searchBar = document.getElementById('mobile-search-bar');
+            const navDrawer = document.getElementById('mobile-nav-drawer');
+            const menuIcon = document.getElementById('mobile-menu-icon');
+
+            if (type === 'search') {
+                const isOpen = searchBar.classList.toggle('open');
+                navDrawer.classList.remove('open');
+                if (menuIcon) menuIcon.textContent = 'menu';
+                if (isOpen) {
+                    setTimeout(() => document.getElementById('mobile-search-input')?.focus(), 50);
+                }
+            } else {
+                const isOpen = navDrawer.classList.toggle('open');
+                searchBar.classList.remove('open');
+                if (menuIcon) menuIcon.textContent = isOpen ? 'close' : 'menu';
+            }
+        }
+    </script>
 
     @php
         $showCatStrip = request()->routeIs('destinations.index', 'categories.show', 'destinations.show', 'destinations.create');
@@ -311,6 +399,104 @@
     @endguest
 
     <style>
+        /* Responsivitas Navbar & Search Bar Mobile */
+        .mobile-nav-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: var(--ink);
+            cursor: pointer;
+            padding: 0;
+        }
+        .mobile-drawer {
+            display: none;
+            background: #FFFFFF;
+            border-top: 1px solid #F1F5F9;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        }
+        .mobile-drawer.open {
+            display: block;
+        }
+        .mobile-search-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #F8F9FA;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 6px 8px 6px 12px;
+        }
+        .mobile-search-form input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            outline: none;
+            font: inherit;
+            font-size: 13.5px;
+            color: var(--ink);
+        }
+        .mobile-drawer-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-top: 10px;
+            padding-bottom: 14px;
+        }
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+            text-decoration: none;
+        }
+        .mobile-nav-link .material-icons {
+            font-size: 19px;
+            color: var(--ink-mid);
+        }
+        .mobile-nav-link.active,
+        .mobile-nav-link:hover {
+            background: var(--pink-soft);
+            color: var(--primary);
+        }
+        .mobile-nav-link.active .material-icons {
+            color: var(--primary);
+        }
+        .mobile-drawer-divider {
+            height: 1px;
+            background: #E5E7EB;
+            margin: 6px 0;
+        }
+
+        @media (max-width: 820px) {
+            .nav-links,
+            .nav-search,
+            .desktop-auth-btn,
+            .desktop-only-logout {
+                display: none !important;
+            }
+            .mobile-nav-btn {
+                display: inline-flex;
+            }
+            .site-nav .inner {
+                justify-content: space-between;
+            }
+        }
+        @media (min-width: 821px) {
+            .mobile-drawer {
+                display: none !important;
+            }
+        }
+
         .ds-footer {
             margin-top: 64px;
             background: #F8F9FA;
