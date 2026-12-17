@@ -36,14 +36,35 @@ class ArticleResource extends Resource
     {
         return $schema
             ->schema([
+                // Judul: auto-generate slug saat diketik (bebas kapital/kecil — slug tetap dibuat otomatis)
                 TextInput::make('title')->label('Judul')->required()->maxLength(200)
                     ->live(onBlur: true)
                     ->afterStateUpdated(fn ($state, callable $set) => $set('slug', \Illuminate\Support\Str::slug($state))),
-                TextInput::make('slug')->label('Slug URL')->required()->maxLength(220)->unique(ignoreRecord: true),
+                TextInput::make('slug')->label('Slug URL')->required()->maxLength(220)->unique(ignoreRecord: true)
+                    ->helperText('Auto dari judul, bisa diedit. Harus unik.'),
                 Select::make('author_id')->label('Penulis')
                     ->relationship('author', 'name')->searchable()->preload()->required(),
-                TextInput::make('tag')->label('Tag')->required()->placeholder('ITINERARY / TIPS / SEJARAH'),
-                TextInput::make('cover_image')->label('Path Cover')->required()->helperText('Relatif ke public/, contoh: images/panduan-bromo.jpg'),
+
+                // FIX: tag jadi pilihan tetap (bukan teks bebas) supaya tidak gagal simpan
+                // saat dikosongkan/salah ketik — salah satu pemicu error 500 sebelumnya.
+                Select::make('tag')->label('Tag')
+                    ->options([
+                        'ITINERARY' => 'ITINERARY',
+                        'TIPS' => 'TIPS',
+                        'SEJARAH' => 'SEJARAH',
+                        'KULINER' => 'KULINER',
+                        'KELUARGA' => 'KELUARGA',
+                        'NONGKRONG' => 'NONGKRONG',
+                    ])
+                    ->required()
+                    ->searchable(),
+
+                // FIX: cover_image tidak lagi wajib diisi manual — default cover tersedia,
+                // admin bisa isi path lain atau lewat kosong (form member yang unggah foto).
+                TextInput::make('cover_image')->label('Path Cover')
+                    ->placeholder('images/kota-lama.jpg')
+                    ->helperText('Relatif ke public/, contoh: images/panduan-bromo.jpg. Kosongkan untuk cover default.'),
+
                 Textarea::make('excerpt')->label('Ringkasan')->rows(2)->required(),
                 TextInput::make('read_minutes')->label('Menit Baca')->numeric()->default(5)->min(1),
                 TextInput::make('likes')->label('Suka')->numeric()->default(0),
@@ -55,6 +76,8 @@ class ArticleResource extends Resource
     {
         return $table
             ->columns([
+                // FIX pencarian kapital/kecil/acak: ->searchable() pada TextColumn
+                // otomatis pakai LOWER() di query builder Laravel (case-insensitive).
                 TextColumn::make('title')->label('Judul')->searchable()->sortable()->limit(45),
                 TextColumn::make('tag')->label('Tag')->badge()->color('primary')->sortable(),
                 TextColumn::make('author.name')->label('Penulis')->searchable()->sortable(),
@@ -69,6 +92,10 @@ class ArticleResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_featured')->label('Unggulan'),
             ])
             ->actions([
+                // FIX UTAMA ERROR 500: tambah tombol Edit + View di tabel,
+                // dan pastikan halamannya terdaftar di getPages() di bawah.
+                Actions\EditAction::make(),
+                Actions\ViewAction::make(),
                 Actions\DeleteAction::make(),
             ])
             ->bulkActions([
@@ -84,6 +111,11 @@ class ArticleResource extends Resource
         return [
             'index' => Pages\ListArticles::route('/'),
             'create' => Pages\CreateArticle::route('/create'),
+            'view' => Pages\ViewArticle::route('/{record}'),
+            // FIX UTAMA ERROR 500: halaman edit sebelumnya TIDAK didaftarkan di sini,
+            // padahal file Pages/EditArticle.php sudah ada. Akibatnya rute /admin/articles/{record}/edit
+            // tidak terdaftar → error 500/404 saat menekan tombol Edit.
+            'edit' => Pages\EditArticle::route('/{record}/edit'),
         ];
     }
 }

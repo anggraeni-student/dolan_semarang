@@ -16,11 +16,15 @@ class DestinationController extends Controller
         $query = Destination::with('category', 'reviews');
 
         if ($search = trim((string) $request->query('q'))) {
-            $like = "%{$search}%";
+            // FIX PENCARIAN KAPITAL/KECIL/ACAK (halaman Semua Tempat):
+            // LIKE biasa di SQLite case-sensitive untuk ASCII — "lawang" tidak
+            // menemukan "Lawang Sewu". Pakai LOWER() di kedua sisi supaya
+            // keyword bebas kapital/kecil/campuran semuanya ketemu.
+            $like = '%' . mb_strtolower($search) . '%';
             $query->where(fn ($w) => $w
-                ->where('name', 'like', $like)
-                ->orWhere('location', 'like', $like)
-                ->orWhere('description', 'like', $like));
+                ->whereRaw('LOWER(name) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(location) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(description) LIKE ?', [$like]));
         }
 
         $htm = (string) $request->query('htm', '');
@@ -57,7 +61,6 @@ class DestinationController extends Controller
         if ($span === null) {
             return false;
         }
-
         [$open, $close] = $span;
 
         return match ($jam) {

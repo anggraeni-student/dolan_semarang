@@ -12,6 +12,12 @@
         <span class="tag" style="background:var(--pink-soft);letter-spacing:.6px">{{ $article->tag }}</span>
         <h1 style="margin:10px 0 12px">{{ $article->title }}</h1>
 
+        @if (session('success'))
+            <div class="card" style="padding:12px 18px;border-left:4px solid #16A34A;margin-bottom:14px;font-size:14px">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px">
             <a href="{{ route('profiles.show', $article->author->username) }}" class="avatar" style="width:40px;height:40px" title="Lihat profil {{ $article->author->name }}">
                 {{ $article->author->avatar_initials }}
@@ -21,6 +27,24 @@
                 <span class="badge-lime" style="margin-left:6px"><span class="material-icons" style="font-size:12px">verified</span>Kontributor Terverifikasi</span>
                 · {{ $article->read_minutes }} menit baca
             </span>
+
+            {{-- Tombol Edit/Hapus: hanya pemilik artikel atau admin --}}
+            @auth
+                @if (auth()->id() === $article->author_id || auth()->user()->is_admin)
+                    <span style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
+                        <a href="{{ route('articles.edit', $article->slug) }}" class="btn btn-outline" style="padding:7px 14px;font-size:12.5px">
+                            <span class="material-icons" style="font-size:14px;vertical-align:-3px">edit</span> Edit
+                        </a>
+                        <form method="POST" action="{{ route('articles.destroy', $article->slug) }}" onsubmit="return confirm('Yakin hapus artikel ini? Tindakan tidak bisa dibatalkan.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-ghost" style="padding:7px 14px;font-size:12.5px;color:#DC2626">
+                                <span class="material-icons" style="font-size:14px;vertical-align:-3px">delete</span> Hapus
+                            </button>
+                        </form>
+                    </span>
+                @endif
+            @endauth
         </div>
 
         <img src="{{ asset($article->cover_image) }}" alt="{{ $article->title }}" style="width:100%;max-height:380px;object-fit:cover;border-radius:18px;margin-bottom:24px">

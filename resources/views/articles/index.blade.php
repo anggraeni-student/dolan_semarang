@@ -11,6 +11,21 @@
         <p style="color:var(--ink-mid);max-width:560px;margin:0">Rekomendasi rute dan tips jalan-jalan di Semarang.</p>
     </div>
 
+    @if (session('success'))
+        <div class="card" style="padding:12px 18px;border-left:4px solid #16A34A;margin-bottom:14px;font-size:14px">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Tombol tulis artikel: login (member/admin) --}}
+    @auth
+        <div style="margin-bottom:14px;display:flex;justify-content:flex-end">
+            <a href="{{ route('articles.create') }}" class="btn btn-outline" style="padding:9px 18px;font-size:13.5px">
+                <span class="material-icons" style="font-size:15px;vertical-align:-3px">edit_note</span> Tulis Panduan
+            </a>
+        </div>
+    @endauth
+
     @if ($featured)
         @php $featuredLiked = in_array($featured->id, $likedIds, true); @endphp
         <a href="{{ route('articles.show', $featured->slug) }}" class="card card-link" style="display:flex;margin-top:12px;flex-wrap:wrap">

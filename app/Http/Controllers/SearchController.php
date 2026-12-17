@@ -18,27 +18,32 @@ class SearchController extends Controller
         $results = collect();
 
         if ($q !== '') {
-            $like = "%{$q}%";
+            // FIX PENCARIAN KAPITAL/KECIL/ACAK:
+            // LIKE pada SQLite bersifat case-sensitive untuk huruf ASCII, sehingga
+            // "semarang" tidak menemukan "Semarang" dan sebaliknya.
+            // Solusi: bandingkan kolom dan keyword yang sama-sama sudah di-lowercase
+            // dengan LOWER() di SQL — bekerja identik di SQLite (lokal) dan PostgreSQL (Railway).
+            $like = '%' . mb_strtolower($q) . '%';
 
             $destinations = Destination::with('category', 'reviews')
                 ->where(fn ($w) => $w
-                    ->where('name', 'like', $like)
-                    ->orWhere('location', 'like', $like)
-                    ->orWhere('description', 'like', $like))
+                    ->whereRaw('LOWER(name) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(location) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(description) LIKE ?', [$like]))
                 ->get()
                 ->sortByDesc(fn ($d) => [$d->rating, $d->review_count]);
 
             $articles = Article::with('author')
                 ->where(fn ($w) => $w
-                    ->where('title', 'like', $like)
-                    ->orWhere('excerpt', 'like', $like))
+                    ->whereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(excerpt) LIKE ?', [$like]))
                 ->latest()
                 ->get();
 
             $threads = Thread::with('user')
                 ->where(fn ($w) => $w
-                    ->where('title', 'like', $like)
-                    ->orWhere('body', 'like', $like))
+                    ->whereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(body) LIKE ?', [$like]))
                 ->orderByDesc('last_activity_at')
                 ->get();
 

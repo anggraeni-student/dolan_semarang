@@ -63,6 +63,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/destinasi/{slug}/tulis-review', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/destinasi/{slug}/tulis-review', [ReviewController::class, 'store'])->name('reviews.store');
 
+    // ===== CRUD ARTIKEL / PANDUAN (member & admin) =====
+    // BARU: form tulis, simpan, edit, update, hapus — pemilik artikel atau admin.
+    Route::get('/panduan/tulis', [ArticleController::class, 'create'])->name('articles.create');
+    Route::post('/panduan/tulis', [ArticleController::class, 'store'])->name('articles.store');
+    Route::get('/panduan/{slug}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
+    Route::put('/panduan/{slug}/edit', [ArticleController::class, 'update'])->name('articles.update');
+    Route::delete('/panduan/{slug}/hapus', [ArticleController::class, 'destroy'])->name('articles.destroy');
+
     Route::post('/komunitas', [CommunityController::class, 'store'])->name('community.store');
     Route::post('/komunitas/{thread}/balas', [CommunityController::class, 'reply'])->whereNumber('thread')->name('community.reply');
 
