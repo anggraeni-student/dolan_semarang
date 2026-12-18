@@ -28,9 +28,12 @@
                 · {{ $article->read_minutes }} menit baca
             </span>
 
-            {{-- Tombol Edit/Hapus: hanya pemilik artikel atau admin --}}
+            {{-- Aksi konten:
+                - Pemilik artikel: tombol Edit + Hapus
+                - Admin: HAPUS saja (moderasi inline) — admin TIDAK mengedit artikel member
+                - Member lain: tombol Laporkan ke moderator (jika artikel dilaporkan, admin menindak lewat /moderasi) --}}
             @auth
-                @if (auth()->id() === $article->author_id || auth()->user()->is_admin)
+                @if (auth()->id() === $article->author_id)
                     <span style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
                         <a href="{{ route('articles.edit', $article->slug) }}" class="btn btn-outline" style="padding:7px 14px;font-size:12.5px">
                             <span class="material-icons" style="font-size:14px;vertical-align:-3px">edit</span> Edit
@@ -43,6 +46,35 @@
                             </button>
                         </form>
                     </span>
+                @elseif (auth()->user()->is_admin)
+                    {{-- Admin: moderasi inline — hapus langsung, tanpa tombol Edit --}}
+                    <form method="POST" action="{{ route('articles.destroy', $article->slug) }}" onsubmit="return confirm('Hapus artikel ini sebagai tindakan moderasi? Tindakan tidak bisa dibatalkan.')" style="margin-left:auto">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-ghost" style="padding:7px 14px;font-size:12.5px;color:#DC2626">
+                            <span class="material-icons" style="font-size:14px;vertical-align:-3px">gavel</span> Hapus (Moderasi)
+                        </button>
+                    </form>
+                @else
+                    {{-- Member lain: laporkan artikel bermasalah ke moderator --}}
+                    <form method="POST" action="{{ route('reports.store') }}" style="margin-left:auto;display:inline-flex;gap:6px;align-items:center">
+                        @csrf
+                        <input type="hidden" name="type" value="article">
+                        <input type="hidden" name="id" value="{{ $article->id }}">
+                        <select name="reason" title="Alasan laporan"
+                                style="font-size:11px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;background:#fff;color:var(--ink-mid);font-family:inherit">
+                            <option value="spam">Spam</option>
+                            <option value="ofensif">Ofensif</option>
+                            <option value="tidak-relevan">Tidak relevan</option>
+                            <option value="data-salah">Data salah</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                        <button type="submit"
+                                title="Laporkan artikel ini ke moderator"
+                                style="display:inline-flex;align-items:center;gap:4px;background:var(--pink-soft);color:var(--primary-deep);border:1px solid var(--pink-line);font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;cursor:pointer;font-family:inherit">
+                            <span class="material-icons" style="font-size:13px">flag</span>Laporkan
+                        </button>
+                    </form>
                 @endif
             @endauth
         </div>

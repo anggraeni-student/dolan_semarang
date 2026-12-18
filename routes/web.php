@@ -28,8 +28,16 @@ Route::get('/search', SearchController::class)->name('search');
 
 Route::get('/destinasi/{slug}', [DestinationController::class, 'show'])->name('destinations.show');
 Route::get('/destinasi/{slug}/review', [ReviewController::class, 'index'])->name('reviews.index');
+
+// ===== CRUD ARTIKEL / PANDUAN (member & admin) =====
+// FIX 404: rute "/panduan/tulis" dan "/panduan/{slug}/edit" HARUS terdaftar
+// SEBELUM "/panduan/{slug}" — kalau tidak, kata "tulis"/"edit" dianggap slug
+// artikel oleh rute {slug} lalu firstOrFail() gagal → 404 (bug sebelumnya).
+// Pola yang sama dengan "/destinasi/baru" yang memang sudah di atas.
+Route::get('/panduan/tulis', [ArticleController::class, 'create'])->middleware('auth')->name('articles.create');
 Route::get('/panduan', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/panduan/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/panduan/{slug}/edit', [ArticleController::class, 'edit'])->middleware('auth')->name('articles.edit');
 Route::get('/komunitas', [CommunityController::class, 'index'])->name('community.index');
 Route::get('/komunitas/{thread}', [CommunityController::class, 'show'])->whereNumber('thread')->name('community.show');
 Route::get('/peta', [MapController::class, 'index'])->name('map.index');
@@ -63,11 +71,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/destinasi/{slug}/tulis-review', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/destinasi/{slug}/tulis-review', [ReviewController::class, 'store'])->name('reviews.store');
 
-    // ===== CRUD ARTIKEL / PANDUAN (member & admin) =====
-    // BARU: form tulis, simpan, edit, update, hapus — pemilik artikel atau admin.
-    Route::get('/panduan/tulis', [ArticleController::class, 'create'])->name('articles.create');
+    // CRUD artikel: POST/PUT/DELETE tetap di grup auth (aman dari tamu).
+    // GET-nya sudah didaftarkan di atas sebelum /panduan/{slug} (urutan rute penting).
     Route::post('/panduan/tulis', [ArticleController::class, 'store'])->name('articles.store');
-    Route::get('/panduan/{slug}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
     Route::put('/panduan/{slug}/edit', [ArticleController::class, 'update'])->name('articles.update');
     Route::delete('/panduan/{slug}/hapus', [ArticleController::class, 'destroy'])->name('articles.destroy');
 

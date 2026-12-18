@@ -18,4 +18,12 @@ class Article extends Model
     {
         return $this->belongsTo(User::class, 'author_id');
     }
+
+    /** ID pemilik konten — dipakai alur laporan/moderasi
+     *  (ReportController cek "tidak bisa melaporkan konten sendiri", ModerationController
+     *  kirim peringatan ke penulis saat kontennya ditindak). */
+    public function authorId(): int
+    {
+        return (int) $this->author_id;
+    }
 }

@@ -106,12 +106,13 @@ class ArticleController extends Controller
             ->with('success', 'Artikel panduan berhasil diterbitkan.');
     }
 
-    /** Form edit — hanya pemilik artikel atau admin yang boleh */
+    /** Form edit — HANYA pemilik artikel. Admin tidak mengedit artikel member
+     *  (admin hanya moderasi: lihat/hapus via panel atau laporan). */
     public function edit(string $slug): View
     {
         $article = Article::where('slug', $slug)->firstOrFail();
 
-        if ($article->author_id !== auth()->id() && !auth()->user()->is_admin) {
+        if ($article->author_id !== auth()->id()) {
             abort(403, 'Kamu hanya bisa mengedit artikel milikmu sendiri.');
         }
 
@@ -121,12 +122,12 @@ class ArticleController extends Controller
         ]);
     }
 
-    /** Simpan perubahan artikel — hanya pemilik atau admin */
+    /** Simpan perubahan artikel — HANYA pemilik (admin tidak mengedit artikel member) */
     public function update(Request $request, string $slug): RedirectResponse
     {
         $article = Article::where('slug', $slug)->firstOrFail();
 
-        if ($article->author_id !== auth()->id() && !auth()->user()->is_admin) {
+        if ($article->author_id !== auth()->id()) {
             abort(403, 'Kamu hanya bisa mengedit artikel milikmu sendiri.');
         }
 
@@ -171,7 +172,8 @@ class ArticleController extends Controller
             ->with('success', 'Artikel berhasil diperbarui.');
     }
 
-    /** Hapus artikel — hanya pemilik atau admin */
+    /** Hapus artikel — HANYA pemilik, atau admin via panel moderasi (lihat
+     *  ArticleResource: admin bisa hapus di /admin, tapi tidak mengedit). */
     public function destroy(Request $request, string $slug): RedirectResponse
     {
         $article = Article::where('slug', $slug)->firstOrFail();

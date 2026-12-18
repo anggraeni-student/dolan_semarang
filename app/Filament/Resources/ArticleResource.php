@@ -4,10 +4,6 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArticleResource\Pages;
 use App\Models\Article;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Actions;
@@ -21,7 +17,7 @@ class ArticleResource extends Resource
 
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $navigationLabel = 'Artikel Panduan';
+    protected static ?string $navigationLabel = 'Moderasi Artikel';
 
     protected static ?string $modelLabel = 'artikel';
 
@@ -32,52 +28,21 @@ class ArticleResource extends Resource
         return (string) Article::count();
     }
 
+    // Panel admin = MODERASI saja: admin tidak membuat/mengedit artikel.
+    // Menulis & mengedit artikel dilakukan member lewat halaman /panduan (CRUD member).
+    // Form dibiarkan kosong supaya tombol Create/Edit tidak muncul di panel.
     public static function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
         return $schema
-            ->schema([
-                // Judul: auto-generate slug saat diketik (bebas kapital/kecil — slug tetap dibuat otomatis)
-                TextInput::make('title')->label('Judul')->required()->maxLength(200)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn ($state, callable $set) => $set('slug', \Illuminate\Support\Str::slug($state))),
-                TextInput::make('slug')->label('Slug URL')->required()->maxLength(220)->unique(ignoreRecord: true)
-                    ->helperText('Auto dari judul, bisa diedit. Harus unik.'),
-                Select::make('author_id')->label('Penulis')
-                    ->relationship('author', 'name')->searchable()->preload()->required(),
-
-                // FIX: tag jadi pilihan tetap (bukan teks bebas) supaya tidak gagal simpan
-                // saat dikosongkan/salah ketik — salah satu pemicu error 500 sebelumnya.
-                Select::make('tag')->label('Tag')
-                    ->options([
-                        'ITINERARY' => 'ITINERARY',
-                        'TIPS' => 'TIPS',
-                        'SEJARAH' => 'SEJARAH',
-                        'KULINER' => 'KULINER',
-                        'KELUARGA' => 'KELUARGA',
-                        'NONGKRONG' => 'NONGKRONG',
-                    ])
-                    ->required()
-                    ->searchable(),
-
-                // FIX: cover_image tidak lagi wajib diisi manual — default cover tersedia,
-                // admin bisa isi path lain atau lewat kosong (form member yang unggah foto).
-                TextInput::make('cover_image')->label('Path Cover')
-                    ->placeholder('images/kota-lama.jpg')
-                    ->helperText('Relatif ke public/, contoh: images/panduan-bromo.jpg. Kosongkan untuk cover default.'),
-
-                Textarea::make('excerpt')->label('Ringkasan')->rows(2)->required(),
-                TextInput::make('read_minutes')->label('Menit Baca')->numeric()->default(5)->min(1),
-                TextInput::make('likes')->label('Suka')->numeric()->default(0),
-                Toggle::make('is_featured')->label('Artikel Unggulan')->default(false),
-            ]);
+            ->schema([]);
     }
 
     public static function table(Tables\Table $table): Tables\Table
     {
         return $table
             ->columns([
-                // FIX pencarian kapital/kecil/acak: ->searchable() pada TextColumn
-                // otomatis pakai LOWER() di query builder Laravel (case-insensitive).
+                // Pencarian kapital/kecil/acak: ->searchable() di TextColumn
+                // otomatis LOWER() (case-insensitive).
                 TextColumn::make('title')->label('Judul')->searchable()->sortable()->limit(45),
                 TextColumn::make('tag')->label('Tag')->badge()->color('primary')->sortable(),
                 TextColumn::make('author.name')->label('Penulis')->searchable()->sortable(),
@@ -92,9 +57,8 @@ class ArticleResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_featured')->label('Unggulan'),
             ])
             ->actions([
-                // FIX UTAMA ERROR 500: tambah tombol Edit + View di tabel,
-                // dan pastikan halamannya terdaftar di getPages() di bawah.
-                Actions\EditAction::make(),
+                // MODERASI: admin hanya bisa melihat & menghapus artikel.
+                // Tanpa EditAction — mengedit adalah hak pemilik artikel (member) di /panduan/{slug}/edit.
                 Actions\ViewAction::make(),
                 Actions\DeleteAction::make(),
             ])
@@ -110,12 +74,9 @@ class ArticleResource extends Resource
     {
         return [
             'index' => Pages\ListArticles::route('/'),
-            'create' => Pages\CreateArticle::route('/create'),
             'view' => Pages\ViewArticle::route('/{record}'),
-            // FIX UTAMA ERROR 500: halaman edit sebelumnya TIDAK didaftarkan di sini,
-            // padahal file Pages/EditArticle.php sudah ada. Akibatnya rute /admin/articles/{record}/edit
-            // tidak terdaftar → error 500/404 saat menekan tombol Edit.
-            'edit' => Pages\EditArticle::route('/{record}/edit'),
+            // CATATAN: halaman create/edit sengaja TIDAK didaftarkan —
+            // panel admin khusus moderasi (lihat & hapus), bukan penulisan.
         ];
     }
 }

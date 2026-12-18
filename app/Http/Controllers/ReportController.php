@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Destination;
 use App\Models\Report;
 use App\Models\Review;
@@ -18,6 +19,9 @@ class ReportController extends Controller
         'thread' => Thread::class,
         'reply' => ThreadReply::class,
         'destination' => Destination::class,
+        // BARU: artikel panduan bisa dilaporkan — admin menindak lewat /moderasi
+        // (hapus / hapus+peringatan / abaikan). Ini jalur moderasi utama utk artikel member.
+        'article' => Article::class,
     ];
 
     /** Simpan laporan dari user */

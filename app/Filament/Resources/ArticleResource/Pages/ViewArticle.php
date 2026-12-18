@@ -13,7 +13,8 @@ class ViewArticle extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
+            // MODERASI-ONLY: hanya Delete di sini — tanpa EditAction.
+            // Mengedit artikel adalah hak pemiliknya (member) lewat /panduan/{slug}/edit.
             Actions\DeleteAction::make(),
         ];
     }

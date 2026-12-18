@@ -159,6 +159,8 @@ class ModerationController extends Controller
             'Thread' => $model->title,
             'ThreadReply' => \Illuminate\Support\Str::limit($model->body, 40),
             'Destination' => $model->name,
+            // BARU: ringkasan laporan artikel pakai judulnya
+            'Article' => $model->title,
             default => class_basename($model) . ' #' . $model->id,
         };
     }
